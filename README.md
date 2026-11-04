@@ -1,6 +1,6 @@
 ## 🚀 Thordata SERP Plugin for Dify
 
-**Connect Dify to real-time Google, Bing, and more for web, news, images, maps, shopping, scholar, and flights with the [**Thordata SERP API**](https://www.thordata.com/?ls=github01&lk=github01). Build AI agents and workflows powered by fresh, structured, and reliable search data.**
+**Connect Dify to real-time Google, Bing, and more for web, news, images, maps, shopping, scholar, and flights with the [**Thordata SERP API**](https://www.thordata.com/products/serp-api?op=flora&from=github). Build AI agents and workflows powered by fresh, structured, and reliable search data.**
 
 The Thordata SERP Dify plugin adds the Thordata SERP API as Dify tools, helping you use search result data in Dify workflows and agents. The installed provider ships 34 engine-specific tools generated from the Thordata Schema.
 
@@ -10,7 +10,7 @@ Enter your Thordata SERP API Token in the plugin authorization settings.
 
 **Create a Thordata account and get your API Token:**
 
-1. [**Create a free Thordata account**](https://www.thordata.com/?ls=github01&lk=github01)
+1. [**Create a free Thordata account**](https://www.thordata.com/?ls=github&lk=flora-thordata)
 2. Go to the API Token page in the Thordata dashboard.
 3. Create or copy an available API Token.
 4. Paste the Token into the Dify plugin configuration.
@@ -133,9 +133,9 @@ to end users.
 
 ### Support
 
-For issues with the Dify plugin package, report an issue in the [**Thordata Dify plugin repository**](https://github.com/Thordata/dify-plugin-thordata-serp).
+For issues with the Dify plugin package, report an issue in the [**Thordata Dify plugin repository**](https://www.thordata.com/products/serp-api/dify-integration?op=flora&from=github).
 
-For Thordata SERP API account, quota, or API Token issues, contact Thordata support through the [**Thordata website**](https://www.thordata.com/?ls=github01&lk=github01).
+For Thordata SERP API account, quota, or API Token issues, contact Thordata support through the [**Thordata website**](https://www.thordata.com/?ls=github&lk=flora-thordata).
 
 This plugin is released under the MIT License; see [LICENSE](LICENSE). Data flow, credential handling, retention, and user-control disclosures are in [PRIVACY.md](PRIVACY.md).
 
@@ -145,8 +145,8 @@ This plugin is released under the MIT License; see [LICENSE](LICENSE). Data flow
 
 Ready to build AI agents with real-time search?
 
-- Explore the [**Thordata SERP API**](https://www.thordata.com/?ls=github01&lk=github01)
+- Explore the [**Thordata SERP API**](https://www.thordata.com/products/serp-api?op=flora&from=github)
 - Read the [**SERP API Documentation**](https://doc.thordata.com/doc/scraping/serp-api)
-- [**Create a free Thordata account and start with trial credits**](https://www.thordata.com/?ls=github01&lk=github01)
+- [**Create a free Thordata account and start with trial credits**](https://www.thordata.com/?ls=github&lk=flora-thordata)
 
 Thordata brings real-time search to Dify, helping developers build AI agents and workflows with fresh, structured, and reliable search data.
