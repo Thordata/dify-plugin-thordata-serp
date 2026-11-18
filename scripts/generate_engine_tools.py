@@ -496,7 +496,9 @@ def main(argv: list[str] | None = None) -> int:
         schema = load_generation_schema(use_snapshot=args.snapshot, api_key=api_key)
         validated = _validated_schema(schema)
         rendered, generated = _render_tools(validated)
-        expected_paths = list(generated.provider_tool_paths)
+        from scripts.generate_web_scraper_tools import provider_tool_paths
+
+        expected_paths = list(generated.provider_tool_paths) + provider_tool_paths()
         if args.check:
             with tempfile.TemporaryDirectory() as temporary:
                 staged = _stage_files(rendered, Path(temporary), "generated.")
@@ -514,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
                 for name in sorted(expected_files):
                     current = GENERATED_DIR / name
                     expected = staged / name
-                    if current.read_bytes() != expected.read_bytes():
+                    if current.read_text(encoding="utf-8") != expected.read_text(encoding="utf-8"):
                         print(f"generated file differs: {name}")
                         return 1
             if _provider_paths() != expected_paths:

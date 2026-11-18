@@ -1,0 +1,123 @@
+identity:
+  author: thordata
+  name: web_scraper_amazon_category
+  label:
+    en_US: 'Thordata Amazon Product Details Scraper: Category URL'
+description:
+  human:
+    en_US: 'Scrape Amazon Product Details Scraper: Category URL data and return the
+      completed task and records.'
+  llm: 'Scrape Amazon Product Details Scraper: Category URL using a fixed Thordata
+    Web Scraper product. Submits one task, waits, and returns structured records.'
+parameters:
+- name: url
+  type: string
+  required: true
+  label:
+    en_US: URLs
+  human_description:
+    en_US: One HTTP or HTTPS URL to scrape.
+  llm_description: One HTTP or HTTPS URL to scrape.
+  form: llm
+- name: page_turning
+  type: number
+  required: true
+  label:
+    en_US: Pages to Search back
+  human_description:
+    en_US: Positive integer number of category pages to scrape.
+  llm_description: Positive integer number of category pages to scrape.
+  form: llm
+  min: 1
+  max: 9007199254740991
+  precision: 0
+- name: sort_by
+  type: dynamic-select
+  required: false
+  label:
+    en_US: Sort Order
+  human_description:
+    en_US: Sort order for the Amazon category results.
+  llm_description: Sort order for the Amazon category results.
+  form: form
+  default: Best Sellers
+  multiple: false
+  options:
+  - value: Best Sellers
+    label:
+      en_US: Best Sellers
+  - value: Newest Arrivals
+    label:
+      en_US: Newest Arrivals
+  - value: Avg. Customer Review
+    label:
+      en_US: Avg. Customer Review
+  - value: 'Price: High to Low'
+    label:
+      en_US: 'Price: High to Low'
+  - value: 'Price: Low to High'
+    label:
+      en_US: 'Price: Low to High'
+  - value: Featured
+    label:
+      en_US: Featured
+- name: max_wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Maximum Wait (seconds)
+  human_description:
+    en_US: Wait 1-300 seconds for schema, submission, polling and download. Timeout
+      does not cancel the remote task.
+  llm_description: Wait 1-300 seconds for schema, submission, polling and download.
+    Timeout does not cancel the remote task.
+  form: form
+  default: 300
+  min: 1
+  max: 300
+  precision: 0
+- name: include_errors
+  type: boolean
+  required: false
+  label:
+    en_US: Include Error Records
+  human_description:
+    en_US: Ask the scraper to retain failed records for diagnostics.
+  llm_description: Ask the scraper to retain failed records for diagnostics.
+  form: form
+  default: true
+output_schema:
+  type: object
+  properties:
+    result:
+      type: object
+      required:
+      - task_id
+      - spider_id
+      - status
+      - record_count
+      - result
+      properties:
+        task_id:
+          type: string
+        spider_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - completed
+          - partial
+          - empty
+        record_count:
+          type: integer
+          minimum: 0
+        error_record_count:
+          type: integer
+          minimum: 1
+        result:
+          type: array
+          items:
+            type: object
+extra:
+  python:
+    source: tools/web_scraper_amazon_category.py

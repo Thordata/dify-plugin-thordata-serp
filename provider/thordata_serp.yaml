@@ -2,9 +2,9 @@ identity:
   author: thordata
   name: thordata_serp
   label:
-    en_US: Thordata SERP
+    en_US: Thordata
   description:
-    en_US: Search the web with live, structured results from the Thordata SERP API.
+    en_US: Search the web with structured SERP results and run Web Scraper tasks.
   icon: icon.svg
   icon_dark: icon-dark.svg
   tags:
@@ -16,9 +16,10 @@ credentials_for_provider:
     label:
       en_US: API Key
     placeholder:
-      en_US: Enter your Thordata SERP API key
+      en_US: Enter your Thordata API key
     help:
-      en_US: Create or manage your API key in the Thordata dashboard.
+      en_US: Use your Thordata API key for SERP and Web Scraper. Saving credentials
+        verifies SERP access; Web Scraper access is checked on use.
     url: https://doc.thordata.com
 tools:
 - tools/generated/google.yaml
@@ -55,6 +56,13 @@ tools:
 - tools/generated/bing_shopping.yaml
 - tools/generated/yandex.yaml
 - tools/generated/duckduckgo.yaml
+- tools/web_scraper_linkedin_company.yaml
+- tools/web_scraper_linkedin_job.yaml
+- tools/web_scraper_youtube_keyword.yaml
+- tools/web_scraper_facebook_profile.yaml
+- tools/web_scraper_youtube_explore.yaml
+- tools/web_scraper_twitter_profile.yaml
+- tools/web_scraper_amazon_category.yaml
 extra:
   python:
     source: provider/thordata_serp.py

@@ -1,11 +1,11 @@
-version: 0.1.1
+version: 0.2.1
 type: plugin
 author: thordata
 name: thordata_serp
 label:
-  en_US: Thordata SERP
+  en_US: Thordata
 description:
-  en_US: Live, structured search results across schema-discovered search engines through the Thordata SERP API.
+  en_US: Live, structured SERP search results and Web Scraper tasks through Thordata.
 icon: icon.svg
 icon_dark: icon-dark.svg
 repo: https://github.com/Thordata/dify-plugin-thordata-serp

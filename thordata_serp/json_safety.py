@@ -4,12 +4,16 @@ import math
 from typing import Any
 
 
-def validate_json_tree(value: Any, *, max_depth: int = 256) -> None:
+def validate_json_tree(value: Any, *, max_depth: int = 256, check=None) -> None:
     """Reject cycles, excessive nesting, invalid Unicode, and non-JSON values."""
     active: set[int] = set()
     stack = [(iter((value,)), -1, None)]
 
+    visited = 0
     while stack:
+        if check is not None and visited % 1024 == 0:
+            check()
+        visited += 1
         iterator, depth, container_id = stack[-1]
         try:
             item = next(iterator)

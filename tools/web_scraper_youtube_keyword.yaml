@@ -1,0 +1,93 @@
+identity:
+  author: thordata
+  name: web_scraper_youtube_keyword
+  label:
+    en_US: 'Thordata YouTube Video Post Scraper: Keyword'
+description:
+  human:
+    en_US: 'Scrape YouTube Video Post Scraper: Keyword data and return the completed
+      task and records.'
+  llm: 'Scrape YouTube Video Post Scraper: Keyword using a fixed Thordata Web Scraper
+    product. Submits one task, waits, and returns structured records.'
+parameters:
+- name: keyword
+  type: string
+  required: true
+  label:
+    en_US: Keyword
+  human_description:
+    en_US: A nonempty keyword to search for YouTube videos.
+  llm_description: A nonempty keyword to search for YouTube videos.
+  form: llm
+- name: num_of_posts
+  type: number
+  required: false
+  label:
+    en_US: Number of posts
+  human_description:
+    en_US: Positive integer post count. Leave empty to use the upstream default.
+  llm_description: Positive integer post count. Leave empty to use the upstream default.
+  form: llm
+  min: 1
+  max: 9007199254740991
+  precision: 0
+- name: max_wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Maximum Wait (seconds)
+  human_description:
+    en_US: Wait 1-300 seconds for schema, submission, polling and download. Timeout
+      does not cancel the remote task.
+  llm_description: Wait 1-300 seconds for schema, submission, polling and download.
+    Timeout does not cancel the remote task.
+  form: form
+  default: 300
+  min: 1
+  max: 300
+  precision: 0
+- name: include_errors
+  type: boolean
+  required: false
+  label:
+    en_US: Include Error Records
+  human_description:
+    en_US: Ask the scraper to retain failed records for diagnostics.
+  llm_description: Ask the scraper to retain failed records for diagnostics.
+  form: form
+  default: true
+output_schema:
+  type: object
+  properties:
+    result:
+      type: object
+      required:
+      - task_id
+      - spider_id
+      - status
+      - record_count
+      - result
+      properties:
+        task_id:
+          type: string
+        spider_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - completed
+          - partial
+          - empty
+        record_count:
+          type: integer
+          minimum: 0
+        error_record_count:
+          type: integer
+          minimum: 1
+        result:
+          type: array
+          items:
+            type: object
+extra:
+  python:
+    source: tools/web_scraper_youtube_keyword.py

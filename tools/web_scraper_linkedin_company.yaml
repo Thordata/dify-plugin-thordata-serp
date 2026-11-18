@@ -1,0 +1,81 @@
+identity:
+  author: thordata
+  name: web_scraper_linkedin_company
+  label:
+    en_US: 'Thordata LinkedIn Company Information Scraper: URL'
+description:
+  human:
+    en_US: 'Scrape LinkedIn Company Information Scraper: URL data and return the completed
+      task and records.'
+  llm: 'Scrape LinkedIn Company Information Scraper: URL using a fixed Thordata Web
+    Scraper product. Submits one task, waits, and returns structured records.'
+parameters:
+- name: url
+  type: string
+  required: true
+  label:
+    en_US: Company URL
+  human_description:
+    en_US: One HTTP or HTTPS URL to scrape.
+  llm_description: One HTTP or HTTPS URL to scrape.
+  form: llm
+- name: max_wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Maximum Wait (seconds)
+  human_description:
+    en_US: Wait 1-300 seconds for schema, submission, polling and download. Timeout
+      does not cancel the remote task.
+  llm_description: Wait 1-300 seconds for schema, submission, polling and download.
+    Timeout does not cancel the remote task.
+  form: form
+  default: 300
+  min: 1
+  max: 300
+  precision: 0
+- name: include_errors
+  type: boolean
+  required: false
+  label:
+    en_US: Include Error Records
+  human_description:
+    en_US: Ask the scraper to retain failed records for diagnostics.
+  llm_description: Ask the scraper to retain failed records for diagnostics.
+  form: form
+  default: true
+output_schema:
+  type: object
+  properties:
+    result:
+      type: object
+      required:
+      - task_id
+      - spider_id
+      - status
+      - record_count
+      - result
+      properties:
+        task_id:
+          type: string
+        spider_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - completed
+          - partial
+          - empty
+        record_count:
+          type: integer
+          minimum: 0
+        error_record_count:
+          type: integer
+          minimum: 1
+        result:
+          type: array
+          items:
+            type: object
+extra:
+  python:
+    source: tools/web_scraper_linkedin_company.py

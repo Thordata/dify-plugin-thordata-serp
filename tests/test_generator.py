@@ -184,8 +184,10 @@ def test_every_generated_wrapper_matches_schema_and_dynamic_hook_contract(
     _, _, tools = registration.tools_mapping["thordata_serp"]
     engines = {engine["key"]: engine for engine in iter_engines(schema)}
 
-    assert len(tools) == 34
-    for name, (declaration, tool_class) in tools.items():
+    assert len(tools) == 41
+    serp_tools = {name: tool for name, tool in tools.items() if not name.startswith("web_scraper_")}
+    assert len(serp_tools) == 34
+    for name, (declaration, tool_class) in serp_tools.items():
         engine = engines[name]
         assert declaration.extra.python.source == f"tools/generated/{name}.py"
         assert engine["key"] == tool_class.ENGINE_KEY

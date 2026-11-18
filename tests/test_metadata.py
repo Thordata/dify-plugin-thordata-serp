@@ -27,7 +27,7 @@ def load_provider_class() -> type[Any]:
 def test_manifest_identity_and_marketplace_metadata() -> None:
     manifest = load_yaml("manifest.yaml")
 
-    assert manifest["version"] == "0.1.1"
+    assert manifest["version"] == "0.2.1"
     assert manifest["type"] == "plugin"
     assert manifest["author"] == "thordata"
     assert manifest["author"].islower()
@@ -58,8 +58,10 @@ def test_provider_declares_one_secret_and_all_generated_tools() -> None:
     assert provider["credentials_for_provider"]["api_key"]["required"] is True
     generated = list((ROOT / "tools" / "generated").glob("*.yaml"))
     assert len(generated) == 34
-    assert len(provider["tools"]) == 34
-    assert set(provider["tools"]) == {f"tools/generated/{path.stem}.yaml" for path in generated}
+    assert len(provider["tools"]) == 41
+    serp_paths = [path for path in provider["tools"] if path.startswith("tools/generated/")]
+    assert len(serp_paths) == 34
+    assert set(serp_paths) == {f"tools/generated/{path.stem}.yaml" for path in generated}
 
 
 OUTPUT_SCHEMA = {
@@ -240,7 +242,8 @@ def test_full_plugin_registration_loads_provider_and_all_tools(
     provider_data = load_yaml("provider/thordata_serp.yaml")
     expected_names = [Path(path).stem for path in provider_data["tools"]]
     assert list(tools) == expected_names
-    assert len(tools) == 34
+    assert len(tools) == 41
+    assert len([name for name in tools if not name.startswith("web_scraper_")]) == 34
     assert all(tool_class.__name__.endswith("Tool") for _, tool_class in tools.values())
 
 
