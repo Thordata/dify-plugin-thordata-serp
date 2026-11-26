@@ -8,6 +8,7 @@ from typing import Any
 import dify_plugin.errors.tool as sdk_tool_errors
 import pytest
 import requests
+import yaml
 from dify_plugin import Tool
 from dify_plugin.core.server.io_server import IOServer
 from dify_plugin.core.utils.class_loader import get_subclasses_from_module
@@ -20,35 +21,28 @@ from thordata_serp.schema import SchemaError  # noqa: E402
 from thordata_serp.serializer import ParameterError  # noqa: E402
 from tools import _base  # noqa: E402
 from tools._base import ToolInvokeError  # noqa: E402
-from tools.get_engine_schema import GetEngineSchemaTool  # noqa: E402
-from tools.list_engines import ListEnginesTool  # noqa: E402
-from tools.search import SearchTool  # noqa: E402
+from tools.generated.google import GoogleTool  # noqa: E402
+from tools.web_scraper_amazon_category import WebScraperAmazonCategoryTool  # noqa: E402
 
 API_KEY_ERROR = "A Thordata SERP API key is required."
 UNEXPECTED_TOOL_ERROR = "Unexpected Thordata SERP tool failure."
 
 
 class RecordingService:
+    """Record one generated tool's call into the framework-neutral service."""
+
     def __init__(self, result: dict[str, Any]) -> None:
         self.result = result
         self.calls: list[tuple[str, dict[str, Any]]] = []
 
-    def list_engines(self) -> dict[str, Any]:
-        self.calls.append(("list_engines", {}))
-        return self.result
-
-    def get_engine_schema(self, engine: str) -> dict[str, Any]:
-        self.calls.append(("get_engine_schema", {"engine": engine}))
-        return self.result
-
-    def search(self, **parameters: Any) -> dict[str, Any]:
-        self.calls.append(("search", parameters))
+    def search_fixed_engine(self, **parameters: Any) -> dict[str, Any]:
+        self.calls.append(("search_fixed_engine", parameters))
         return self.result
 
 
 def invoke_with_service(
     monkeypatch: pytest.MonkeyPatch,
-    tool_class: type[ListEnginesTool | GetEngineSchemaTool | SearchTool],
+    tool_class: type[Tool],
     parameters: dict[str, Any],
 ) -> tuple[RecordingService, list[Any], list[str], dict[str, Any]]:
     result = {"ok": True, "nested": {"items": [1, 2]}}
@@ -93,43 +87,22 @@ def exception_graph(root: BaseException) -> list[BaseException]:
     return found
 
 
-def test_list_engines_calls_service_and_emits_one_json_then_result_variable(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    service, messages, built_with, result = invoke_with_service(monkeypatch, ListEnginesTool, {})
-
-    assert built_with == ["synthetic-key"]
-    assert service.calls == [("list_engines", {})]
-    assert_result_messages(messages, result)
-
-
-def test_get_engine_schema_passes_the_engine_unchanged(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    service, messages, built_with, result = invoke_with_service(
-        monkeypatch, GetEngineSchemaTool, {"engine": "google-news"}
-    )
-
-    assert built_with == ["synthetic-key"]
-    assert service.calls == [("get_engine_schema", {"engine": "google-news"})]
-    assert_result_messages(messages, result)
-
-
 @pytest.mark.parametrize(
     ("parameters", "expected"),
     [
         (
             {
-                "engine": "google",
-                "query": "weather",
-                "parameters_json": '{"country":"us"}',
+                "q": "weather",
+                "num": 5,
+                "extra_parameters_json": '{"json":"3"}',
                 "response_format": "2",
                 "response_mode": "complete",
             },
             {
                 "engine": "google",
                 "query": "weather",
-                "parameters_json": '{"country":"us"}',
+                "parameters": {"num": 5},
+                "extra_parameters_json": '{"json":"3"}',
                 "response_format": "2",
                 "response_mode": "complete",
             },
@@ -137,25 +110,50 @@ def test_get_engine_schema_passes_the_engine_unchanged(
         (
             {},
             {
-                "engine": "",
+                "engine": "google",
                 "query": "",
-                "parameters_json": "{}",
+                "parameters": {},
+                "extra_parameters_json": "{}",
                 "response_format": "1",
                 "response_mode": "compact",
             },
         ),
     ],
 )
-def test_search_passes_all_five_service_keywords_with_deterministic_defaults(
+def test_generated_tool_fixes_engine_and_forwards_deterministic_defaults(
     monkeypatch: pytest.MonkeyPatch,
     parameters: dict[str, Any],
     expected: dict[str, Any],
 ) -> None:
-    service, messages, built_with, result = invoke_with_service(monkeypatch, SearchTool, parameters)
+    service, messages, built_with, result = invoke_with_service(monkeypatch, GoogleTool, parameters)
 
     assert built_with == ["synthetic-key"]
-    assert service.calls == [("search", expected)]
+    assert GoogleTool.ENGINE_KEY == "google"
+    assert GoogleTool.QUERY_FIELD == "q"
+    assert service.calls == [("search_fixed_engine", expected)]
     assert_result_messages(messages, result)
+
+
+def test_generated_tool_drops_an_engine_override_from_tool_parameters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, _, _, _ = invoke_with_service(
+        monkeypatch, GoogleTool, {"engine": "bing", "q": "weather"}
+    )
+
+    assert service.calls == [
+        (
+            "search_fixed_engine",
+            {
+                "engine": "google",
+                "query": "weather",
+                "parameters": {},
+                "extra_parameters_json": "{}",
+                "response_format": "1",
+                "response_mode": "compact",
+            },
+        )
+    ]
 
 
 @pytest.mark.parametrize("credentials", [{}, {"api_key": 123}, {"api_key": "   "}])
@@ -167,10 +165,10 @@ def test_tools_reject_missing_nonstring_and_blank_api_keys(
         pytest.fail(f"service should not be built with {api_key!r}")
 
     monkeypatch.setattr(_base, "build_service", fail_if_built)
-    tool = ListEnginesTool.from_credentials(credentials)
+    tool = GoogleTool.from_credentials(credentials)
 
     with pytest.raises(ToolInvokeError) as captured:
-        list(tool.invoke(tool_parameters={}))
+        list(tool.invoke(tool_parameters={"q": "weather"}))
 
     assert str(captured.value) == API_KEY_ERROR
     assert captured.value.__cause__ is None
@@ -192,14 +190,14 @@ def test_expected_service_errors_become_safe_tool_invoke_errors(
     error: Exception,
 ) -> None:
     class FailingService:
-        def list_engines(self) -> dict[str, Any]:
+        def search_fixed_engine(self, **parameters: Any) -> dict[str, Any]:
             raise error
 
     monkeypatch.setattr(_base, "build_service", lambda api_key: FailingService())
-    tool = ListEnginesTool.from_credentials({"api_key": "synthetic-key"})
+    tool = GoogleTool.from_credentials({"api_key": "synthetic-key"})
 
     with pytest.raises(ToolInvokeError) as captured:
-        list(tool.invoke(tool_parameters={}))
+        list(tool.invoke(tool_parameters={"q": "weather"}))
 
     chain = exception_graph(captured.value)
     assert chain == [captured.value]
@@ -217,17 +215,17 @@ def test_unexpected_errors_become_generic_safe_tool_errors(
     secret = "synthetic-key"
 
     class BrokenService:
-        def list_engines(self) -> dict[str, Any]:
+        def search_fixed_engine(self, **parameters: Any) -> dict[str, Any]:
             try:
                 raise RuntimeError(f"nested traceback contains {secret}")
             except RuntimeError as nested:
                 raise error_type(f"internal details contain {secret}") from nested
 
     monkeypatch.setattr(_base, "build_service", lambda api_key: BrokenService())
-    tool = ListEnginesTool.from_credentials({"api_key": secret})
+    tool = GoogleTool.from_credentials({"api_key": secret})
 
     with pytest.raises(ToolInvokeError) as captured:
-        list(tool.invoke(tool_parameters={}))
+        list(tool.invoke(tool_parameters={"q": "weather"}))
 
     assert str(captured.value) == UNEXPECTED_TOOL_ERROR
     assert exception_graph(captured.value) == [captured.value]
@@ -249,7 +247,7 @@ def test_unexpected_error_with_broken_string_conversion_is_generic_and_safe(
     error = BrokenStringError(f"exception repr exposed {secret}")
 
     class BrokenService:
-        def list_engines(self) -> dict[str, Any]:
+        def search_fixed_engine(self, **parameters: Any) -> dict[str, Any]:
             raise error
 
     assert secret in repr(error)
@@ -257,10 +255,10 @@ def test_unexpected_error_with_broken_string_conversion_is_generic_and_safe(
         str(error)
 
     monkeypatch.setattr(_base, "build_service", lambda api_key: BrokenService())
-    tool = ListEnginesTool.from_credentials({"api_key": secret})
+    tool = GoogleTool.from_credentials({"api_key": secret})
 
     with pytest.raises(ToolInvokeError) as captured:
-        list(tool.invoke(tool_parameters={}))
+        list(tool.invoke(tool_parameters={"q": "weather"}))
 
     assert str(captured.value) == UNEXPECTED_TOOL_ERROR
     assert exception_graph(captured.value) == [captured.value]
@@ -276,12 +274,14 @@ def test_tool_invoke_error_is_local_and_does_not_mutate_the_sdk_module() -> None
 @pytest.mark.parametrize(
     ("module", "expected_class"),
     [
-        (__import__("tools.list_engines", fromlist=["ListEnginesTool"]), ListEnginesTool),
+        (__import__("tools.generated.google", fromlist=["GoogleTool"]), GoogleTool),
         (
-            __import__("tools.get_engine_schema", fromlist=["GetEngineSchemaTool"]),
-            GetEngineSchemaTool,
+            __import__(
+                "tools.web_scraper_amazon_category",
+                fromlist=["WebScraperAmazonCategoryTool"],
+            ),
+            WebScraperAmazonCategoryTool,
         ),
-        (__import__("tools.search", fromlist=["SearchTool"]), SearchTool),
     ],
 )
 def test_dify_sdk_loader_finds_exactly_one_tool_subclass(
@@ -291,20 +291,37 @@ def test_dify_sdk_loader_finds_exactly_one_tool_subclass(
     assert get_subclasses_from_module(module, Tool) == [expected_class]
 
 
+def test_no_unregistered_tool_modules_ship_beside_the_provider() -> None:
+    root = Path(__file__).resolve().parents[1]
+    provider_tools = {
+        Path(entry).stem
+        for entry in yaml.safe_load(
+            (root / "provider" / "thordata_serp.yaml").read_text(encoding="utf-8")
+        )["tools"]
+        if not entry.startswith("tools/generated/")
+    }
+    shipped = {
+        path.stem for path in (root / "tools").glob("*.yaml") if not path.name.startswith("_")
+    }
+
+    assert shipped == provider_tools
+    assert len(shipped) == 7
+
+
 def test_sdk_runner_error_payload_does_not_leak_credentials(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     secret = "synthetic-key"
 
     class FailingService:
-        def list_engines(self) -> dict[str, Any]:
+        def search_fixed_engine(self, **parameters: Any) -> dict[str, Any]:
             try:
                 raise RuntimeError(f"nested traceback contains {secret}")
             except RuntimeError as nested:
                 raise ValueError(f"internal details contain {secret}") from nested
 
     class InvokeServer(IOServer):
-        def __init__(self, tool: ListEnginesTool) -> None:
+        def __init__(self, tool: GoogleTool) -> None:
             self.tool = tool
             super().__init__(SimpleNamespace(MAX_WORKER=1), object(), None)
 
@@ -329,11 +346,11 @@ def test_sdk_runner_error_payload_does_not_leak_credentials(
             self.done_called = True
 
     monkeypatch.setattr(_base, "build_service", lambda api_key: FailingService())
-    tool = ListEnginesTool.from_credentials({"api_key": secret})
+    tool = GoogleTool.from_credentials({"api_key": secret})
     server = InvokeServer(tool)
     writer = RecordingWriter()
     try:
-        server._execute_request_in_thread("session", {}, object(), writer)
+        server._execute_request_in_thread("session", {"q": "weather"}, object(), writer)
     finally:
         server.executer.shutdown(wait=True)
 

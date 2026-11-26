@@ -2145,7 +2145,7 @@ parameters:
       en_US: Books - Young adult
   - value: audiobooks
     label:
-      en_US: Audiobooks - undefined
+      en_US: Audiobooks
   - value: audiobooks_coll_1665
     label:
       en_US: Audiobooks - Arts & entertainment
@@ -2565,7 +2565,7 @@ parameters:
       en_US: Audiobooks - Young adult - Social Issues
   - value: coll_1401
     label:
-      en_US: Comics - undefined
+      en_US: Comics
   - value: subj_Comics___Graphic_Novels.General
     label:
       en_US: Comics - General
@@ -2595,7 +2595,7 @@ parameters:
       en_US: Comics - Science Fiction
   - value: coll_1689
     label:
-      en_US: Children's books - undefined
+      en_US: Children's books
   - value: coll_1690
     label:
       en_US: Children's books - Action & adventure

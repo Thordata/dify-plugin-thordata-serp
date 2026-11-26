@@ -108,6 +108,12 @@ The fixed engine and isjson values cannot be changed. Unknown and schema-hidden 
 are omitted. Generated tools request structured JSON in compact mode by default;
 new engines or fields require a plugin update.
 
+The Google Finance Markets tool covers indexes, most active, gainers, losers, climate
+leaders, and currencies. Cryptocurrency market queries are not part of this plugin: the
+option is not published in the tool, it is filtered out of refreshed schema options, and
+a value supplied through `extra_parameters_json` or a mapped query is rejected with a
+parameter error instead of being sent.
+
 ### Web Scraper tools
 
 Only the following seven products are supported. Each Dify tool fixes its scraper ID;
@@ -283,7 +289,7 @@ only the credential in the validated URL, with no extra authentication or source
 
 ## Error Handling
 
-Web Scraper polls every five seconds. Version 0.2.1 retries HTTP 404 responses from the
+Web Scraper polls every five seconds. Version 0.2.1 and later retry HTTP 404 responses from the
 status endpoint for the same task within the total wait budget. This does not resubmit
 the task or retry an explicit `Failed` task result.
 

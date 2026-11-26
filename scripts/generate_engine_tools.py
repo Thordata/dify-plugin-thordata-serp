@@ -37,6 +37,7 @@ class GeneratorError(ValueError):
 
 
 def _validated_schema(schema: Mapping[str, object]) -> dict[str, Any]:
+    from thordata_serp.policy import sanitize_schema
     from thordata_serp.schema import validate_schema_payload
 
     payload = dict(schema)
@@ -55,11 +56,15 @@ def _validated_schema(schema: Mapping[str, object]) -> dict[str, Any]:
                 engine.get("query_field"), f"engine {engine.get('key', '<unknown>')} query_field"
             )
     try:
-        return validate_schema_payload(payload)
+        validated = validate_schema_payload(payload)
     except GeneratorError:
         raise
     except Exception as error:
         raise GeneratorError(f"schema validation failed: {error}") from error
+    # Apply the publishing policy to every schema source, snapshot or remote,
+    # so regenerating cannot reintroduce a blocked capability value.
+    sanitize_schema(validated)
+    return validated
 
 
 def load_generation_schema(*, use_snapshot: bool, api_key: str | None = None) -> dict[str, object]:

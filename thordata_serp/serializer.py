@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .json_safety import validate_json_tree
+from .policy import assert_allowed
 from .schema import find_engine
 
 _SERIALIZED_FIELD_TYPES = frozenset(
@@ -569,6 +570,8 @@ def serialize_search(
             effective_values[key] = field["default_value"]
     if query.strip():
         effective_values[engine["query_field"]] = query
+
+    assert_allowed(engine["key"], effective_values)
 
     _remove_disabled_mutually_exclusive_values(engine, fields, effective_values)
     form: dict[str, str] = {}

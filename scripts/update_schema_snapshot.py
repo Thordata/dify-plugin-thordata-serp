@@ -16,6 +16,7 @@ if SOURCE_ROOT not in sys.path:
     sys.path.insert(0, SOURCE_ROOT)
 
 from thordata_serp.client import SchemaHttpClient  # noqa: E402
+from thordata_serp.policy import sanitize_schema  # noqa: E402
 from thordata_serp.schema import validate_schema_payload  # noqa: E402
 
 DEFAULT_TARGET = Path(__file__).resolve().parents[1] / "thordata_serp" / "serp-schema.snapshot.json"
@@ -92,9 +93,19 @@ def _fsync_directory(directory: Path) -> None:
         os.close(descriptor)
 
 
+def _sanitize_payload(payload: Any) -> Any:
+    """Apply the publishing policy to the schema object inside the envelope."""
+    if not isinstance(payload, dict):
+        return payload
+    schema = payload.get("data", payload)
+    if isinstance(schema, dict):
+        sanitize_schema(schema)
+    return payload
+
+
 def update_snapshot(client: Any, target: Path) -> dict[str, Any]:
     """Fetch and validate a schema before atomically replacing the target."""
-    payload = client.fetch()
+    payload = _sanitize_payload(client.fetch())
     schema = validate_schema_payload(payload)
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)

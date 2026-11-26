@@ -1,6 +1,6 @@
 [project]
 name = "thordata-serp-dify"
-version = "0.2.1"
+version = "0.2.2"
 description = "Dify tools for structured Thordata SERP searches and Web Scraper tasks."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

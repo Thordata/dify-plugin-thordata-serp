@@ -1,4 +1,3 @@
-import hashlib
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import thordata_serp.schema as schema_module
+from thordata_serp.policy import sanitize_schema
 from thordata_serp.schema import (
     RESERVED_QUERY_FIELDS,
     SUPPORTED_CONDITION_OPERATORS,
@@ -1149,10 +1149,18 @@ def test_snapshot_matches_n8n_and_exposes_key_metadata():
         Path(__file__).parents[3]
         / "n8n/n8n-nodes-thordata/nodes/Thordata/serp-schema.snapshot.json"
     )
-    assert (
-        hashlib.sha256(local_path.read_bytes()).digest()
-        == hashlib.sha256(n8n_path.read_bytes()).digest()
-    )
+    local_payload = json.loads(local_path.read_text(encoding="utf-8"))
+    n8n_payload = deepcopy(json.loads(n8n_path.read_text(encoding="utf-8")))
+    # The two integrations bundle the same upstream schema. The Dify copy
+    # additionally drops capability values the Dify marketplace refuses and
+    # cleans generator placeholder labels, so parity is asserted after the
+    # publishing policy is applied to the n8n copy.
+    sanitize_schema(n8n_payload["data"])
+    assert local_payload == n8n_payload
+
+    already_shipped = deepcopy(local_payload)
+    sanitize_schema(already_shipped["data"])
+    assert already_shipped == local_payload
 
     schema = load_snapshot(local_path)
     engines = list(iter_engines(schema))

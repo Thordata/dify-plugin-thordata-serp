@@ -37,9 +37,6 @@ parameters:
   - value: climate-leaders
     label:
       en_US: Climate Leaders
-  - value: cryptocurrencies
-    label:
-      en_US: Cryptocurrencies
   - value: currencies
     label:
       en_US: Currencies

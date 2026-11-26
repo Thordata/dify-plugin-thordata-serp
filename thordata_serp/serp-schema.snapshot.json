@@ -39981,7 +39981,7 @@
                         "value": "coll_1672"
                       },
                       {
-                        "label": "Audiobooks - undefined",
+                        "label": "Audiobooks",
                         "value": "audiobooks"
                       },
                       {
@@ -40541,7 +40541,7 @@
                         "value": "audiobooks_subj_Young_Adult.Social_Issues"
                       },
                       {
-                        "label": "Comics - undefined",
+                        "label": "Comics",
                         "value": "coll_1401"
                       },
                       {
@@ -40581,7 +40581,7 @@
                         "value": "subj_Comics___Graphic_Novels.Superheroes"
                       },
                       {
-                        "label": "Children's books - undefined",
+                        "label": "Children's books",
                         "value": "coll_1689"
                       },
                       {
@@ -49149,10 +49149,6 @@
                       {
                         "label": "Climate Leaders",
                         "value": "climate-leaders"
-                      },
-                      {
-                        "label": "Cryptocurrencies",
-                        "value": "cryptocurrencies"
                       },
                       {
                         "label": "Currencies",

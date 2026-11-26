@@ -9,6 +9,7 @@ from typing import Any, Protocol
 import requests
 
 from .client import RequestEncodingError, SchemaHttpClient, SerpClient
+from .policy import sanitize_schema
 from .response import (
     ResponseError,
     SerpApiError,
@@ -164,7 +165,7 @@ class ThordataSerpService:
         self._serp_client = serp_client
 
     def _current_schema(self) -> tuple[dict, str]:
-        return _typed_boundary(
+        schema, source = _typed_boundary(
             lambda: _request_boundary(
                 self._schema_repository.current,
                 failure_prefix="schema request failed",
@@ -172,6 +173,11 @@ class ThordataSerpService:
             ),
             secret=self._api_key,
         )
+        # The repository returns a private deepcopy, so sanitizing in place is safe
+        # and covers every schema consumer: list_engines, get_engine_schema,
+        # serialize_search, and the dynamic dropdown refresh.
+        sanitize_schema(schema)
+        return schema, source
 
     def list_engines(self) -> dict:
         schema, source = self._current_schema()
